@@ -12,3 +12,5 @@ encrypted_seed.txt
 # IDE
 .vscode/
 .idea/
+
+data/seed.txt
