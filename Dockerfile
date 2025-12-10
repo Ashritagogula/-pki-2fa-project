@@ -22,20 +22,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Configure timezone to UTC
 RUN ln -snf /usr/share/zoneinfo/UTC /etc/localtime && echo "UTC" > /etc/timezone
 
-# Copy installed Python packages
+# Copy installed Python packages from builder
 COPY --from=builder /install /usr/local
 
-# Copy all app code (including app/, scripts/, cron/, keys, etc.)
+# Copy entire project (app/, scripts/, cron/, keys, etc.)
 COPY . /app
 
 # Install cron job (cron/2fa-cron must have LF endings)
 COPY cron/2fa-cron /etc/cron.d/2fa-cron
 RUN chmod 0644 /etc/cron.d/2fa-cron
 
-# Create volume mount points for seed and cron logs
+# Create volume directories for seed + cron output
 RUN mkdir -p /data /cron && chmod 755 /data /cron
 
 EXPOSE 8080
 
-# Start cron and API server
-CMD ["sh", "-c", "cron && uvicorn main:app --host 0.0.0.0 --port 8080"]
+# -------- FIXED LINE BELOW --------
+# Start cron service AND FastAPI app correctly
+CMD ["sh", "-c", "cron && uvicorn app.main:app --host 0.0.0.0 --port 8080"]
